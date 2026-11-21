@@ -4,7 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pygf"
-version = "0.7.0"
+# The version lives in pygf/__init__.py as a literal, so a caller, a checkout that
+# is not installed, and the built metadata all read one value. `attr` is parsed
+# out of the source by setuptools' AST reader, never by importing the package
+# (importing it patches numpy, which a build machine has no reason to do).
+dynamic = ["version"]
 description = "Graphics math types for Python: vectors, matrices and quaternions on ctypes"
 readme = "README.md"
 # The deprecated `{text = "MIT"}` table form rather than the PEP 639 SPDX string
@@ -72,6 +76,9 @@ Source = "https://github.com/Time-Coder/pygf"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["pygf*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "pygf.__version__"}
 
 [tool.setuptools.package-data]
 pygf = ["py.typed"]

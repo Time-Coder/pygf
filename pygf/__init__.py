@@ -1,3 +1,18 @@
+"""Graphics math types for Python: vectors, matrices and quaternions on ctypes."""
+
+# `__version__` is the one place the release number is written. pyproject.toml
+# reads it from here with `attr`, so the published metadata and this attribute
+# cannot disagree -- setuptools parses the literal with an AST reader rather than
+# importing the package, which matters because importing it runs the numpy patches
+# below (a build machine has no reason to patch its own numpy).
+#
+# It is a literal rather than an `importlib.metadata` lookup because pygf still
+# supports Python 3.7, where `importlib.metadata` does not exist, and because a
+# bare source tree that was never installed would otherwise have no version at
+# all. A tree that is imported from the repository answers the same number the
+# wheel built from it declares.
+__version__ = "0.7.1"
+
 from .alias import (
     color3d,
     color3f,

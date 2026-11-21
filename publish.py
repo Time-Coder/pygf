@@ -21,14 +21,26 @@ DIST = ROOT / "dist"
 
 
 def _version() -> str:
-    """The version pyproject.toml declares, which is the one dist/ should hold."""
-    import re
+    """The version the package declares, which is the one dist/ should hold.
 
-    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    match = re.search(r'^version = "([^"]+)"', text, re.M)
-    if match is None:
-        raise SystemExit("no version in pyproject.toml")
-    return match.group(1)
+    The literal lives in ``pygf/__init__.py``; ``pyproject.toml`` reads it with
+    ``attr`` since the version went dynamic. This used to regex the version out
+    of ``pyproject.toml`` directly, which returned nothing the moment the static
+    line was replaced by ``dynamic = ["version"]`` -- an upload of "artifacts
+    for version None" that would have matched no wheel. Importing the package
+    for the attribute is safe here: publish runs on a machine where importing
+    ``pygf`` is cheap (it patches numpy for the *current* process and is gone
+    when the process exits), and it cannot disagree with what the wheel carries.
+    """
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    try:
+        import pygf
+
+        return pygf.__version__
+    finally:
+        sys.path.pop(0)
 
 
 def main() -> int:
